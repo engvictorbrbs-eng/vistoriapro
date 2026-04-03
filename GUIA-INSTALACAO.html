@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VistoriaPRO — Guia de Instalação</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Syne', sans-serif; background: #f5f0e8; color: #1a1a2e; line-height: 1.6; }
+header { background: #1a1a2e; color: #f5f0e8; padding: 20px 24px; }
+.logo { font-size: 1.5rem; font-weight: 800; }
+.logo span { color: #c8472a; }
+.sub { font-size: 0.78rem; color: rgba(245,240,232,0.6); margin-top: 2px; font-family: 'DM Mono', monospace; }
+main { max-width: 720px; margin: 0 auto; padding: 28px 18px 60px; }
+h2 { font-size: 1.3rem; margin-bottom: 6px; }
+.lead { font-size: 0.88rem; color: #7a7565; margin-bottom: 28px; }
+.step-block { background: white; border: 1px solid #d4cfc4; border-radius: 8px; padding: 20px 22px; margin-bottom: 16px; display: flex; gap: 18px; }
+.step-num { font-size: 1.8rem; font-weight: 800; color: #c8472a; min-width: 40px; line-height: 1; padding-top: 2px; }
+.step-body h3 { font-size: 0.95rem; font-weight: 700; margin-bottom: 5px; }
+.step-body p, .step-body li { font-size: 0.85rem; color: #444; }
+.step-body ul { padding-left: 18px; margin-top: 6px; }
+.step-body li { margin-bottom: 4px; }
+.tag { display: inline-block; background: #1a1a2e; color: #f5f0e8; font-size: 0.7rem; font-family: 'DM Mono', monospace; padding: 2px 8px; border-radius: 3px; margin: 2px 2px; }
+.tag.accent { background: #c8472a; }
+.tag.gold { background: #c8a832; }
+.divider { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #c8472a; margin: 24px 0 14px; border-bottom: 1px solid #d4cfc4; padding-bottom: 6px; }
+.tip { background: #fff8e8; border-left: 4px solid #c8a832; border-radius: 0 6px 6px 0; padding: 12px 16px; font-size: 0.83rem; margin-bottom: 14px; }
+.tip strong { color: #c8472a; }
+.platform-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+.platform-card { background: white; border: 1px solid #d4cfc4; border-radius: 8px; padding: 16px; }
+.platform-card h4 { font-size: 0.88rem; font-weight: 700; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+.platform-card ol { padding-left: 18px; font-size: 0.82rem; color: #444; }
+.platform-card li { margin-bottom: 5px; }
+@media (max-width: 500px) { .platform-grid { grid-template-columns: 1fr; } .step-block { flex-direction: column; gap: 8px; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Vistoria<span>PRO</span></div>
+  <div class="sub">Guia de Instalação como App no Celular</div>
+</header>
+
+<main>
+  <h2>Como instalar o VistoriaPRO no celular</h2>
+  <p class="lead">Siga os passos abaixo. O processo é gratuito, sem Play Store, e leva menos de 5 minutos.</p>
+
+  <div class="divider">Etapa 1 — Preparar os arquivos (feito no computador)</div>
+
+  <div class="step-block">
+    <div class="step-num">1</div>
+    <div class="step-body">
+      <h3>Crie uma conta gratuita no GitHub</h3>
+      <p>Acesse <strong>github.com</strong> e clique em <span class="tag">Sign up</span>. Use qualquer e-mail. O GitHub é onde seu app ficará hospedado gratuitamente.</p>
+    </div>
+  </div>
+
+  <div class="step-block">
+    <div class="step-num">2</div>
+    <div class="step-body">
+      <h3>Crie um repositório novo</h3>
+      <p>Após fazer login, clique em <span class="tag">New repository</span>. Dê o nome <span class="tag accent">vistoriapro</span>, marque <span class="tag">Public</span> e clique em <span class="tag">Create repository</span>.</p>
+    </div>
+  </div>
+
+  <div class="step-block">
+    <div class="step-num">3</div>
+    <div class="step-body">
+      <h3>Faça upload dos 5 arquivos</h3>
+      <p>Clique em <span class="tag">uploading an existing file</span> e arraste os arquivos que você baixou:</p>
+      <ul>
+        <li>📄 <strong>vistoria-app.html</strong></li>
+        <li>📄 <strong>manifest.json</strong></li>
+        <li>📄 <strong>sw.js</strong></li>
+        <li>🖼️ <strong>icon-192.png</strong></li>
+        <li>🖼️ <strong>icon-512.png</strong></li>
+      </ul>
+      <p style="margin-top:8px;">Clique em <span class="tag">Commit changes</span> para salvar.</p>
+    </div>
+  </div>
+
+  <div class="step-block">
+    <div class="step-num">4</div>
+    <div class="step-body">
+      <h3>Ative o GitHub Pages</h3>
+      <p>No repositório, vá em <span class="tag">Settings</span> → <span class="tag">Pages</span> (menu lateral) → em <strong>Branch</strong> selecione <span class="tag">main</span> → clique em <span class="tag">Save</span>.</p>
+      <p style="margin-top:8px;">Aguarde 1-2 minutos. Seu app estará disponível em:<br>
+      <span class="tag gold">https://SEU-USUARIO.github.io/vistoriapro/vistoria-app.html</span></p>
+    </div>
+  </div>
+
+  <div class="divider">Etapa 2 — Instalar no celular</div>
+
+  <div class="platform-grid">
+    <div class="platform-card">
+      <h4>🤖 Android (Chrome)</h4>
+      <ol>
+        <li>Abra o Chrome no celular</li>
+        <li>Acesse o link do seu app</li>
+        <li>Toque nos <strong>3 pontinhos</strong> (⋮) no canto superior direito</li>
+        <li>Toque em <strong>"Adicionar à tela inicial"</strong></li>
+        <li>Confirme com <strong>"Adicionar"</strong></li>
+        <li>✅ O ícone VistoriaPRO aparece na tela!</li>
+      </ol>
+    </div>
+    <div class="platform-card">
+      <h4>🍎 iPhone (Safari)</h4>
+      <ol>
+        <li>Abra o <strong>Safari</strong> no iPhone</li>
+        <li>Acesse o link do seu app</li>
+        <li>Toque no ícone de <strong>compartilhar</strong> (□↑) na barra inferior</li>
+        <li>Role e toque em <strong>"Adicionar à Tela de Início"</strong></li>
+        <li>Confirme com <strong>"Adicionar"</strong></li>
+        <li>✅ O ícone VistoriaPRO aparece na tela!</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="tip">
+    <strong>📲 Para sua equipe:</strong> Basta enviar o link pelo WhatsApp. Cada pessoa abre no celular e instala em 30 segundos. Não precisa de Play Store, não precisa de e-mail, não precisa de senha.
+  </div>
+
+  <div class="tip">
+    <strong>📶 Funciona offline?</strong> Sim! Depois da primeira abertura com internet, o app fica salvo no celular e funciona sem Wi-Fi ou dados móveis. Ideal para vistorias em locais sem sinal.
+  </div>
+
+  <div class="divider">Atualizar o app no futuro</div>
+
+  <div class="step-block">
+    <div class="step-num">→</div>
+    <div class="step-body">
+      <h3>Quando o Claude gerar uma versão nova</h3>
+      <p>Basta fazer upload do <strong>vistoria-app.html</strong> novo no mesmo repositório do GitHub (substituindo o antigo). Em alguns minutos todos da equipe recebem a atualização automaticamente ao abrir o app com internet.</p>
+    </div>
+  </div>
+
+</main>
+</body>
+</html>

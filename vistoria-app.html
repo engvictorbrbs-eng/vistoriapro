@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>VistoriaPRO</title>
+<meta name="application-name" content="VistoriaPRO">
+<meta name="description" content="App de vistoria de imóveis com checklist, fotos georreferenciadas e laudo PDF">
+<meta name="theme-color" content="#1a1a2e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="VistoriaPRO">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #1a1a2e; --paper: #f5f0e8; --accent: #c8472a; --accent2: #2a7fc8;
+  --gold: #c8a832; --muted: #7a7565; --border: #d4cfc4; --success: #2a8c5a;
+  --card: #faf7f2; --shadow: 0 2px 16px rgba(26,26,46,0.10);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Syne', sans-serif; background: var(--paper); color: var(--ink); min-height: 100vh; }
+header { background: var(--ink); color: var(--paper); padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 20px rgba(0,0,0,0.3); }
+.logo { font-family: 'DM Serif Display', serif; font-size: 1.45rem; }
+.logo span { color: var(--accent); }
+.header-badge { font-family: 'DM Mono', monospace; font-size: 0.7rem; background: var(--accent); color: #fff; padding: 4px 10px; border-radius: 2px; letter-spacing: 0.08em; }
+.nav-tabs { background: var(--ink); display: flex; border-top: 1px solid rgba(255,255,255,0.08); overflow-x: auto; scrollbar-width: none; }
+.nav-tabs::-webkit-scrollbar { display: none; }
+.nav-tab { flex: 1; min-width: 80px; padding: 11px 4px; text-align: center; font-size: 0.66rem; font-weight: 700; letter-spacing: 0.04em; color: rgba(245,240,232,0.45); cursor: pointer; border-bottom: 3px solid transparent; transition: all 0.2s; white-space: nowrap; text-transform: uppercase; }
+.nav-tab.active { color: var(--paper); border-bottom-color: var(--accent); }
+.nav-tab:hover { color: var(--paper); }
+main { max-width: 960px; margin: 0 auto; padding: 24px 16px 80px; }
+.panel { display: none; } .panel.active { display: block; }
+.section-title { font-family: 'DM Serif Display', serif; font-size: 1.4rem; margin-bottom: 4px; }
+.section-sub { font-size: 0.78rem; color: var(--muted); margin-bottom: 22px; font-family: 'DM Mono', monospace; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 6px; padding: 20px 22px; margin-bottom: 18px; box-shadow: var(--shadow); }
+.card-title { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+.card-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.g3 { grid-template-columns: 1fr 1fr 1fr; }
+.g4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+.g5 { grid-template-columns: repeat(5,1fr); }
+.form-group { display: flex; flex-direction: column; gap: 5px; }
+.form-group.full { grid-column: 1 / -1; }
+label { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.05em; color: var(--muted); text-transform: uppercase; }
+input[type=text], input[type=number], input[type=date], select, textarea {
+  font-family: 'Syne', sans-serif; font-size: 0.88rem; padding: 9px 12px;
+  border: 1.5px solid var(--border); border-radius: 4px; background: #fff; color: var(--ink); transition: border-color 0.2s; outline: none; width: 100%;
+}
+input:focus, select:focus, textarea:focus { border-color: var(--accent2); }
+textarea { resize: vertical; min-height: 75px; }
+select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237a7565' stroke-width='1.5' fill='none'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 32px; }
+input[readonly] { background: #f0ede8; }
+.radio-group { display: flex; flex-direction: column; gap: 7px; }
+.radio-option { display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 0.84rem; font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--ink); }
+.radio-option input[type=radio] { accent-color: var(--accent2); width: 15px; height: 15px; cursor: pointer; flex-shrink: 0; }
+.radio-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 20px; }
+.check-group { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px 16px; }
+.check-option { display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 0.82rem; font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--ink); }
+.check-option input[type=checkbox] { accent-color: var(--accent2); width: 15px; height: 15px; cursor: pointer; flex-shrink: 0; }
+.divider-title { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink); background: #e8e4dd; padding: 6px 12px; border-radius: 3px; margin: 14px 0 12px; }
+.sub-label { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 8px; display: block; }
+.comodo-block { margin-bottom: 12px; }
+.comodo-header { display: flex; align-items: center; gap: 10px; padding: 11px 16px; background: var(--ink); color: var(--paper); border-radius: 4px 4px 0 0; cursor: pointer; user-select: none; }
+.comodo-name { font-weight: 700; font-size: 0.86rem; letter-spacing: 0.04em; flex: 1; }
+.comodo-count { font-family: 'DM Mono', monospace; font-size: 0.7rem; background: var(--accent); padding: 2px 8px; border-radius: 2px; }
+.comodo-chevron { transition: transform 0.2s; font-size: 0.8rem; }
+.comodo-body { border: 1px solid var(--border); border-top: none; border-radius: 0 0 4px 4px; background: #fff; overflow: hidden; max-height: 3000px; transition: max-height 0.3s ease; }
+.comodo-body.collapsed { max-height: 0; }
+.cl-item { padding: 12px 16px; border-bottom: 1px solid #f0ede8; }
+.cl-item:last-child { border-bottom: none; }
+.cl-item-top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.cl-item-name { font-size: 0.84rem; font-weight: 700; min-width: 160px; flex: 1; }
+.cl-radios { display: flex; gap: 18px; }
+.cl-radio { display: flex; align-items: center; gap: 5px; font-size: 0.8rem; cursor: pointer; font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--ink); }
+.cl-radio input { cursor: pointer; width: 14px; height: 14px; flex-shrink: 0; }
+.cl-radio.ok input { accent-color: var(--success); }
+.cl-radio.reg input { accent-color: var(--gold); }
+.cl-radio.ruim input { accent-color: var(--accent); }
+.cl-obs { margin-top: 7px; width: 100%; font-size: 0.82rem; padding: 6px 10px; border: 1.5px solid var(--border); border-radius: 3px; font-family: 'Syne', sans-serif; outline: none; background: #fafafa; }
+.cl-obs:focus { border-color: var(--accent2); }
+.progress-wrap { background: var(--border); border-radius: 4px; height: 5px; margin-bottom: 6px; overflow: hidden; }
+.progress-bar { height: 100%; background: linear-gradient(90deg, var(--accent2), var(--accent)); border-radius: 4px; transition: width 0.4s; }
+.foto-zone { border: 2px dashed var(--border); border-radius: 6px; padding: 22px; text-align: center; cursor: pointer; transition: border-color 0.2s; position: relative; }
+.foto-zone:hover { border-color: var(--accent2); background: rgba(42,127,200,0.03); }
+.foto-zone input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.fotos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 12px; margin-top: 14px; }
+.foto-card { position: relative; border-radius: 4px; overflow: hidden; border: 1px solid var(--border); }
+.foto-card img { width: 100%; height: 120px; object-fit: cover; display: block; }
+.foto-info { padding: 6px 8px; background: var(--ink); color: var(--paper); }
+.foto-geo { font-family: 'DM Mono', monospace; font-size: 0.58rem; color: var(--gold); line-height: 1.4; }
+.foto-desc { font-size: 0.68rem; color: rgba(245,240,232,0.7); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.foto-remove { position: absolute; top: 5px; right: 5px; background: var(--accent); color: #fff; border: none; border-radius: 50%; width: 22px; height: 22px; font-size: 0.75rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.foto-sel { width: 100%; margin-top: 3px; font-size: 0.68rem; padding: 2px 5px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.1); color: var(--paper); border-radius: 2px; font-family: 'Syne', sans-serif; }
+.foto-sel option { color: var(--ink); background: #fff; }
+.btn { display: inline-flex; align-items: center; gap: 7px; padding: 11px 20px; border: none; border-radius: 4px; font-family: 'Syne', sans-serif; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; transition: all 0.2s; }
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: #a8391f; transform: translateY(-1px); }
+.btn-secondary { background: var(--ink); color: var(--paper); }
+.btn-outline { background: transparent; color: var(--ink); border: 2px solid var(--border); }
+.btn-outline:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+.resumo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px,1fr)); gap: 12px; margin-bottom: 18px; }
+.resumo-card { background: var(--card); border: 1px solid var(--border); border-radius: 6px; padding: 14px; text-align: center; }
+.resumo-num { font-family: 'DM Serif Display', serif; font-size: 2rem; color: var(--accent); line-height: 1; }
+.resumo-desc { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 3px; }
+.relatorio-preview { background: #fff; border: 1px solid var(--border); border-radius: 6px; padding: 30px; line-height: 1.6; }
+.rel-header { border-bottom: 3px solid var(--ink); padding-bottom: 14px; margin-bottom: 18px; }
+.rel-title { font-family: 'DM Serif Display', serif; font-size: 1.7rem; }
+.rel-sub { font-size: 0.75rem; color: var(--muted); font-family: 'DM Mono', monospace; }
+.rel-section { margin-bottom: 18px; }
+.rel-section-title { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); border-bottom: 1px solid var(--border); padding-bottom: 5px; margin-bottom: 9px; }
+.rel-row { display: flex; gap: 10px; margin-bottom: 3px; font-size: 0.83rem; }
+.rel-key { font-weight: 700; min-width: 180px; color: var(--muted); font-size: 0.78rem; flex-shrink: 0; }
+.rel-item { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid #f0ede8; font-size: 0.81rem; }
+.rel-status { padding: 1px 9px; border-radius: 2px; font-size: 0.68rem; font-weight: 700; white-space: nowrap; }
+.rel-status.ok { background: var(--success); color: #fff; }
+.rel-status.reg { background: var(--gold); color: #fff; }
+.rel-status.ruim { background: var(--accent); color: #fff; }
+.rel-fotos-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 7px; margin-top: 7px; }
+.rel-foto { width: 100%; height: 90px; object-fit: cover; border-radius: 3px; border: 1px solid var(--border); }
+.rel-sign { display: flex; gap: 40px; margin-top: 36px; }
+.sign-line { flex: 1; border-top: 1px solid var(--ink); padding-top: 5px; font-size: 0.73rem; color: var(--muted); text-align: center; }
+#toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(80px); background: var(--ink); color: var(--paper); padding: 11px 22px; border-radius: 4px; font-size: 0.83rem; font-weight: 600; z-index: 999; transition: transform 0.3s; white-space: nowrap; pointer-events: none; }
+#toast.show { transform: translateX(-50%) translateY(0); }
+@media (max-width:640px) {
+  .form-grid.g3,.form-grid.g4,.form-grid.g5 { grid-template-columns: 1fr 1fr; }
+  .check-group { grid-template-columns: 1fr 1fr; }
+  .radio-cols { grid-template-columns: 1fr; }
+  .cl-radios { gap: 10px; }
+}
+@media (max-width:420px) { .form-grid { grid-template-columns: 1fr; } }
+@media print {
+  header,.nav-tabs,.panel:not(#panel6),.btn-row,.resumo-grid { display: none !important; }
+  #panel6 { display: block !important; }
+  body { background: #fff; }
+  .relatorio-preview { border: none; padding: 0; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Vistoria<span>PRO</span></div>
+  <div class="header-badge">Eng. de Avaliação</div>
+</header>
+
+<nav class="nav-tabs">
+  <div class="nav-tab active" onclick="goTab(0)">① Imóvel</div>
+  <div class="nav-tab" onclick="goTab(1)">② Vistoria</div>
+  <div class="nav-tab" onclick="goTab(2)">③ Acabamentos</div>
+  <div class="nav-tab" onclick="goTab(3)">④ Checklist</div>
+  <div class="nav-tab" onclick="goTab(4)">⑤ Fotos</div>
+  <div class="nav-tab" onclick="goTab(5)">⑥ Laudo</div>
+  <div class="nav-tab" onclick="goTab(6)">⑦ Relatório</div>
+</nav>
+
+<main>
+
+<!-- ①  IMÓVEL -->
+<div class="panel active" id="panel0">
+  <h2 class="section-title">Dados do Imóvel</h2>
+  <p class="section-sub">Identificação e características básicas</p>
+  <div class="card">
+    <div class="card-title">Identificação da Vistoria</div>
+    <div class="form-grid g3">
+      <div class="form-group"><label>Nº do Laudo</label><input type="text" id="num_laudo" placeholder="Ex: 2025-001"></div>
+      <div class="form-group"><label>Data da Vistoria</label><input type="date" id="data_vistoria"></div>
+      <div class="form-group"><label>Tipo de Imóvel</label>
+        <select id="tipo_imovel"><option value="">Selecione...</option><option>Apartamento</option><option>Casa</option><option>Terreno</option><option>Sala Comercial</option><option>Galpão/Industrial</option></select>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Localização</div>
+    <div class="form-grid">
+      <div class="form-group full"><label>Endereço Completo</label><input type="text" id="endereco" placeholder="Rua, número, complemento"></div>
+      <div class="form-group"><label>Bairro</label><input type="text" id="bairro"></div>
+      <div class="form-group"><label>Cidade / UF</label><input type="text" id="cidade" placeholder="Ex: São Luís / MA"></div>
+      <div class="form-group"><label>CEP</label><input type="text" id="cep" placeholder="00000-000"></div>
+      <div class="form-group"><label>Matrícula / Inscrição</label><input type="text" id="matricula"></div>
+    </div>
+    <div class="btn-row" style="margin-top:12px;">
+      <button class="btn btn-outline" id="btn_gps" onclick="captureLocation()">📍 Capturar GPS</button>
+      <button class="btn btn-outline" onclick="toggleGPSManual()" style="font-size:0.75rem;">✏️ Digitar manualmente</button>
+    </div>
+    <div id="gps_manual" style="display:none;margin-top:10px;">
+      <div class="form-grid g3" style="gap:10px;align-items:end;">
+        <div class="form-group"><label>Latitude</label><input type="text" id="gps_lat_input" placeholder="Ex: -3.123456"></div>
+        <div class="form-group"><label>Longitude</label><input type="text" id="gps_lng_input" placeholder="Ex: -44.123456"></div>
+        <button class="btn btn-outline" onclick="saveManualGPS()" style="height:40px;margin-bottom:0;">Salvar</button>
+      </div>
+    </div>
+    <div id="gps_display" style="font-family:'DM Mono',monospace;font-size:0.76rem;color:var(--success);margin-top:8px;"></div>
+    <div id="gps_error" style="font-size:0.76rem;color:var(--accent);margin-top:6px;display:none;"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Solicitação</div>
+    <div class="form-grid g4">
+      <div class="form-group"><label>Solicitante</label><input type="text" id="solicitante"></div>
+      <div class="form-group"><label>Finalidade</label>
+        <select id="finalidade"><option value="">Selecione...</option><option>Compra e Venda</option><option>Financiamento</option><option>Judicial</option><option>Seguro</option><option>Inventário</option><option>Locação</option><option>Outros</option></select>
+      </div>
+      <div class="form-group"><label>Responsável Técnico</label><input type="text" id="responsavel"></div>
+      <div class="form-group"><label>CREA / CAU</label><input type="text" id="crea" placeholder="CREA-MA 000000"></div>
+    </div>
+  </div>
+  <div class="btn-row"><button class="btn btn-primary" onclick="goTab(1)">Próximo: Vistoria →</button></div>
+</div>
+
+<!-- ②  VISTORIA -->
+<div class="panel" id="panel1">
+  <h2 class="section-title">Dados da Vistoria</h2>
+  <p class="section-sub">Tipo, conservação, padrão e posição da unidade</p>
+
+  <div class="card">
+    <div class="card-title">Tipo de Vistoria</div>
+    <div class="radio-cols">
+      <label class="radio-option"><input type="radio" name="tipo_vistoria" value="Interna e Externa" checked> Interna e Externa</label>
+      <label class="radio-option"><input type="radio" name="tipo_vistoria" value="Somente Externa"> Somente Externa</label>
+      <label class="radio-option"><input type="radio" name="tipo_vistoria" value="Não Realizada"> Não Realizada</label>
+      <label class="radio-option"><input type="radio" name="tipo_vistoria" value="Outras"> Outras</label>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="form-grid g3">
+      <div>
+        <div class="card-title">Estado de Conservação</div>
+        <div class="radio-group">
+          <label class="radio-option"><input type="radio" name="conservacao" value="Em construção ou na planta"> Em construção ou na planta</label>
+          <label class="radio-option"><input type="radio" name="conservacao" value="Bom (aparência de novo)"> Bom (aparência de novo)</label>
+          <label class="radio-option"><input type="radio" name="conservacao" value="Bom (aparência de usado)"> Bom (aparência de usado)</label>
+          <label class="radio-option"><input type="radio" name="conservacao" value="Regular (reparos simples)" checked> Regular (reparos simples)</label>
+          <label class="radio-option"><input type="radio" name="conservacao" value="Regular (reparos importantes)"> Regular (reparos importantes)</label>
+          <label class="radio-option"><input type="radio" name="conservacao" value="Ruim"> Ruim</label>
+        </div>
+      </div>
+      <div>
+        <div class="card-title">Padrão de Acabamento</div>
+        <div class="radio-group">
+          <label class="radio-option"><input type="radio" name="padrao" value="Alto (superior, luxo)"> Alto (superior, luxo)</label>
+          <label class="radio-option"><input type="radio" name="padrao" value="Alto (por predominância)"> Alto (por predominância)</label>
+          <label class="radio-option"><input type="radio" name="padrao" value="Normal (c/ aspectos de alto)"> Normal (c/ aspectos de alto)</label>
+          <label class="radio-option"><input type="radio" name="padrao" value="Normal (forte predominância)" checked> Normal (forte predominância)</label>
+          <label class="radio-option"><input type="radio" name="padrao" value="Normal (c/ aspectos de baixo)"> Normal (c/ aspectos de baixo)</label>
+          <label class="radio-option"><input type="radio" name="padrao" value="Baixo"> Baixo</label>
+          <label class="radio-option"><input type="radio" name="padrao" value="Mínimo"> Mínimo</label>
+        </div>
+      </div>
+      <div>
+        <div class="card-title">Paredes Externas</div>
+        <div class="radio-group">
+          <label class="radio-option"><input type="radio" name="paredes_ext" value="Alvenaria" checked> Alvenaria</label>
+          <label class="radio-option"><input type="radio" name="paredes_ext" value="Gesso"> Gesso</label>
+          <label class="radio-option"><input type="radio" name="paredes_ext" value="Madeira"> Madeira</label>
+          <label class="radio-option"><input type="radio" name="paredes_ext" value="Concreto"> Concreto</label>
+          <label class="radio-option"><input type="radio" name="paredes_ext" value="Aço"> Aço</label>
+          <label class="radio-option"><input type="radio" name="paredes_ext" value="Outras"> Outras</label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="form-grid g3">
+      <div>
+        <div class="card-title">Destinação</div>
+        <div class="radio-group">
+          <label class="radio-option"><input type="radio" name="destinacao" value="Residencial-Comercial/Institucional"> Resid.-Comercial/Institucional</label>
+          <label class="radio-option"><input type="radio" name="destinacao" value="Comercial/Institucional"> Comercial/Institucional</label>
+          <label class="radio-option"><input type="radio" name="destinacao" value="Residencial Unifamiliar" checked> Residencial Unifamiliar</label>
+          <label class="radio-option"><input type="radio" name="destinacao" value="Residencial Multifamiliar"> Residencial Multifamiliar</label>
+          <label class="radio-option"><input type="radio" name="destinacao" value="Industrial"> Industrial</label>
+          <label class="radio-option"><input type="radio" name="destinacao" value="Industrial-Comercial/Institucional"> Industrial-Comercial/Institucional</label>
+          <label class="radio-option"><input type="radio" name="destinacao" value="Outros, Vide Inform. Compl."> Outros, Vide Inform. Compl.</label>
+        </div>
+      </div>
+      <div>
+        <div class="card-title">Ocupação</div>
+        <div class="radio-group">
+          <label class="radio-option"><input type="radio" name="ocupacao" value="Ocupado" checked> Ocupado</label>
+          <label class="radio-option"><input type="radio" name="ocupacao" value="Desocupado"> Desocupado</label>
+          <label class="radio-option"><input type="radio" name="ocupacao" value="Não Constatado"> Não Constatado</label>
+          <label class="radio-option"><input type="radio" name="ocupacao" value="Desocupado (foi ocupado)"> Desocupado (aparentemente foi ocupado)</label>
+          <label class="radio-option"><input type="radio" name="ocupacao" value="Outras, Vide Inform. Compl."> Outras, Vide Inform. Compl.</label>
+        </div>
+      </div>
+      <div>
+        <div class="card-title">Idade Estimada</div>
+        <div class="radio-group">
+          <label class="radio-option"><input type="radio" name="idade" value="Na Planta"> Na Planta</label>
+          <label class="radio-option"><input type="radio" name="idade" value="≤ 5 anos"> ≤ 5 anos</label>
+          <label class="radio-option"><input type="radio" name="idade" value="> 5 ≤ 10 anos"> > 5 ≤ 10 anos</label>
+          <label class="radio-option"><input type="radio" name="idade" value="> 10 ≤ 20 anos"> > 10 ≤ 20 anos</label>
+          <label class="radio-option"><input type="radio" name="idade" value="> 20 ≤ 50 anos" checked> > 20 ≤ 50 anos</label>
+          <label class="radio-option"><input type="radio" name="idade" value="> 50 ≤ 100 anos"> > 50 ≤ 100 anos</label>
+          <label class="radio-option"><input type="radio" name="idade" value="> 100 anos"> > 100 anos</label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Posição da Unidade</div>
+    <div class="form-grid g4">
+      <div>
+        <span class="sub-label">Orientação Solar</span>
+        <div class="radio-group">
+          <label class="radio-option"><input type="radio" name="solar" value="Favorável"> Favorável</label>
+          <label class="radio-option"><input type="radio" name="solar" value="Desfavorável"> Desfavorável</label>
+          <label class="radio-option"><input type="radio" name="solar" value="Sem Influência" checked> Sem Influência</label>
+        </div>
+      </div>
+      <div>
+        <span class="sub-label">Vista</span>
+        <div class="radio-group">
+          <label class="radio-option"><input type="radio" name="vista" value="Favorável"> Favorável</label>
+          <label class="radio-option"><input type="radio" name="vista" value="Desfavorável"> Desfavorável</label>
+          <label class="radio-option"><input type="radio" name="vista" value="Sem Influência" checked> Sem Influência</label>
+        </div>
+      </div>
+      <div>
+        <span class="sub-label">Implantação / Inserção</span>
+        <div class="radio-group">
+          <label class="radio-option"><input type="radio" name="implantacao" value="Isolado" checked> Isolado</label>
+          <label class="radio-option"><input type="radio" name="implantacao" value="Isolado (parte de empreend.)"> Isolado (parte empreend.)</label>
+          <label class="radio-option"><input type="radio" name="implantacao" value="Condomínio"> Condomínio</label>
+        </div>
+      </div>
+      <div>
+        <span class="sub-label">Locação no Terreno</span>
+        <div class="radio-group">
+          <label class="radio-option"><input type="radio" name="loc_terreno" value="Isolada" checked> Isolada</label>
+          <label class="radio-option"><input type="radio" name="loc_terreno" value="Justaposta"> Justaposta</label>
+          <label class="radio-option"><input type="radio" name="loc_terreno" value="Geminada"> Geminada</label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Vagas de Garagem</div>
+    <div class="form-grid g3">
+      <div class="form-group"><label>Total Vagas Cobertas</label><input type="number" id="vagas_cob" value="0" min="0"></div>
+      <div class="form-group"><label>Total Vagas Descobertas</label><input type="number" id="vagas_desc" value="0" min="0"></div>
+      <div class="form-group"><label>Total de Vagas</label><input type="number" id="vagas_tot" value="0" readonly></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Pavimentos</div>
+    <div class="form-grid g5">
+      <div class="form-group"><label>Nº SS</label><input type="number" id="n_ss" value="0" min="0"></div>
+      <div class="form-group"><label>Nº Térreos</label><input type="number" id="n_terreo" value="1" min="0"></div>
+      <div class="form-group"><label>Nº Mezaninos</label><input type="number" id="n_mez" value="0" min="0"></div>
+      <div class="form-group"><label>Nº Sobreloja</label><input type="number" id="n_sob" value="0" min="0"></div>
+      <div class="form-group"><label>Nº Coberturas</label><input type="number" id="n_cob" value="0" min="0"></div>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-outline" onclick="goTab(0)">← Voltar</button>
+    <button class="btn btn-primary" onclick="goTab(2)">Próximo: Acabamentos →</button>
+  </div>
+</div>
+
+<!-- ③  ACABAMENTOS -->
+<div class="panel" id="panel2">
+  <h2 class="section-title">Acabamentos</h2>
+  <p class="section-sub">Esquadrias, fachadas, pisos, tetos e áreas de construção</p>
+
+  <div class="card">
+    <div class="card-title">Esquadrias</div>
+    <div class="form-grid g3">
+      <div class="form-group"><label>Fachada Principal</label>
+        <select id="esq_princ"><option>Selecione...</option><option>Alumínio</option><option>Ferro</option><option>Vidro Temperado</option><option>PVC</option><option>Madeira</option><option>Outros, Vide Inform. Compl</option></select>
+      </div>
+      <div class="form-group"><label>Demais Fachadas</label>
+        <select id="esq_dem"><option>Selecione...</option><option>Alumínio</option><option>Ferro</option><option>Vidro Temperado</option><option>PVC</option><option>Madeira</option><option>Outros, Vide Inform. Compl</option></select>
+      </div>
+      <div class="form-group"><label>Teto / Forro</label>
+        <select id="esq_teto"><option>Selecione...</option><option>Telhado aparente</option><option>Forro de PVC</option><option>Forro de gesso</option><option>Forro de aglomerado</option><option>Forro de madeira</option><option>Forro metálico</option><option>Forro outros</option><option>Laje</option></select>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Fachadas — Revestimento</div>
+    <div class="form-grid g3">
+      <div class="form-group"><label>Fachada Principal</label><select id="fach_princ"></select></div>
+      <div class="form-group"><label>Demais Fachadas</label><select id="fach_dem"></select></div>
+      <div class="form-group"><label>Cobertura</label>
+        <select id="cobertura"><option>Selecione...</option><option>Telha de barro, sem laje</option><option>Telha de barro, com laje</option><option>Telha de fibrocimento, sem laje</option><option>Telha de fibrocimento, com laje</option><option>Telha metálica</option><option>Laje impermeabilizada</option><option>Laje jardim</option><option>Cobertura de vidro</option><option>Outros</option></select>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Áreas Molhadas — Banheiros / Cozinha</div>
+    <div class="form-grid g3">
+      <div class="form-group"><label>Piso</label><select id="am_piso"></select></div>
+      <div class="form-group"><label>Paredes</label><select id="am_parede"></select></div>
+      <div class="form-group"><label>Teto / Forro</label>
+        <select id="am_teto"><option>Selecione...</option><option>Telhado aparente</option><option>Forro de PVC</option><option>Forro de gesso</option><option>Forro de aglomerado</option><option>Forro de madeira</option><option>Forro metálico</option><option>Laje</option></select>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Áreas Secas — Salas / Quartos</div>
+    <div class="form-grid g3">
+      <div class="form-group"><label>Piso</label><select id="as_piso"></select></div>
+      <div class="form-group"><label>Paredes</label><select id="as_parede"></select></div>
+      <div class="form-group"><label>Teto / Forro</label>
+        <select id="as_teto"><option>Selecione...</option><option>Telhado aparente</option><option>Forro de PVC</option><option>Forro de gesso</option><option>Forro de aglomerado</option><option>Forro de madeira</option><option>Forro metálico</option><option>Laje</option></select>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Áreas de Construção (m²)</div>
+    <div class="divider-title">Averbadas</div>
+    <div class="form-grid g4">
+      <div class="form-group"><label>Privativa da Unidade</label><input type="number" id="av_priv" step="0.01" placeholder="0.00"></div>
+      <div class="form-group"><label>Privativa Descontínua</label><input type="number" id="av_desc" step="0.01" placeholder="0.00"></div>
+      <div class="form-group"><label>Áreas Comuns</label><input type="number" id="av_com" step="0.01" placeholder="0.00"></div>
+      <div class="form-group"><label>Total Averbado</label><input type="number" id="av_tot" step="0.01" readonly></div>
+    </div>
+    <div class="divider-title">Não Averbadas</div>
+    <div class="form-grid g4">
+      <div class="form-group"><label>Privativa da Unidade</label><input type="number" id="na_priv" step="0.01" placeholder="0.00"></div>
+      <div class="form-group"><label>Privativa Descontínua</label><input type="number" id="na_desc" step="0.01" placeholder="0.00"></div>
+      <div class="form-group"><label>Áreas Comuns</label><input type="number" id="na_com" step="0.01" placeholder="0.00"></div>
+      <div class="form-group"><label>Total Não Averbado</label><input type="number" id="na_tot" step="0.01" readonly></div>
+    </div>
+    <div class="divider-title">Totais</div>
+    <div class="form-grid g4">
+      <div class="form-group"><label>Total Privativa</label><input type="number" id="tot_priv" step="0.01" readonly></div>
+      <div class="form-group"><label>Total Descontínua</label><input type="number" id="tot_desc" step="0.01" readonly></div>
+      <div class="form-group"><label>Total Comuns</label><input type="number" id="tot_com" step="0.01" readonly></div>
+      <div class="form-group"><label>Total Construído</label><input type="number" id="tot_tot" step="0.01" readonly></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Divisão Interna — Qtd. de Cômodos</div>
+    <div class="form-grid g4">
+      <div class="form-group"><label>Quartos</label><input type="number" id="di_q" value="2" min="0"></div>
+      <div class="form-group"><label>Suítes</label><input type="number" id="di_s" value="0" min="0"></div>
+      <div class="form-group"><label>Banheiros Privativos</label><input type="number" id="di_bp" value="1" min="0"></div>
+      <div class="form-group"><label>Banheiro Serviço</label><input type="number" id="di_bs" value="0" min="0"></div>
+      <div class="form-group"><label>Banheiro Social</label><input type="number" id="di_bsoc" value="0" min="0"></div>
+      <div class="form-group"><label>Closets</label><input type="number" id="di_cl" value="0" min="0"></div>
+      <div class="form-group"><label>Copas</label><input type="number" id="di_cp" value="1" min="0"></div>
+      <div class="form-group"><label>Cozinhas</label><input type="number" id="di_cz" value="1" min="0"></div>
+      <div class="form-group"><label>Copa/Cozinha Conjugadas</label><input type="number" id="di_cpc" value="0" min="0"></div>
+      <div class="form-group"><label>Cozinha Americana</label><input type="number" id="di_ca" value="0" min="0"></div>
+      <div class="form-group"><label>Coz. A Serviço Conjugada</label><input type="number" id="di_cs" value="0" min="0"></div>
+      <div class="form-group"><label>Despensa / Depósito</label><input type="number" id="di_dp" value="0" min="0"></div>
+      <div class="form-group"><label>Lavabo</label><input type="number" id="di_lv" value="0" min="0"></div>
+      <div class="form-group"><label>Salas</label><input type="number" id="di_sl" value="1" min="0"></div>
+      <div class="form-group"><label>Halls / Circulações</label><input type="number" id="di_hl" value="0" min="0"></div>
+      <div class="form-group"><label>Quarto de Empregado</label><input type="number" id="di_qe" value="0" min="0"></div>
+      <div class="form-group"><label>Terraços</label><input type="number" id="di_tr" value="0" min="0"></div>
+      <div class="form-group"><label>Área(s) de Serviço</label><input type="number" id="di_as" value="1" min="0"></div>
+      <div class="form-group"><label>Área Serviço Descoberta</label><input type="number" id="di_asd" value="0" min="0"></div>
+      <div class="form-group"><label>Sacadas / Varandas</label><input type="number" id="di_sv" value="0" min="0"></div>
+      <div class="form-group"><label>Mezaninos</label><input type="number" id="di_mz" value="0" min="0"></div>
+      <div class="form-group"><label>Salas (2º)</label><input type="number" id="di_sl2" value="0" min="0"></div>
+    </div>
+    <div class="form-group" style="margin-top:12px;"><label>Outros / Descrição</label><textarea id="di_outros" placeholder="Outros ambientes não listados..."></textarea></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Equipamentos do Empreendimento</div>
+    <div style="margin-bottom:10px;">
+      <label class="check-option" style="font-weight:700;"><input type="checkbox" id="eq_todos" onchange="toggleAllEquip(this)"> Marcar Todos</label>
+    </div>
+    <div class="check-group">
+      <label class="check-option"><input type="checkbox" name="equip" value="Aquecimento Solar"> Aquecimento Solar</label>
+      <label class="check-option"><input type="checkbox" name="equip" value="Armários Embutidos"> Armários Embutidos</label>
+      <label class="check-option"><input type="checkbox" name="equip" value="Ar Condicionado"> Ar Condicionado</label>
+      <label class="check-option"><input type="checkbox" name="equip" value="Campo de Futebol/Golfe"> Campo de Futebol/Golfe</label>
+      <label class="check-option"><input type="checkbox" name="equip" value="Equipamento de Segurança"> Equip. de Segurança</label>
+      <label class="check-option"><input type="checkbox" name="equip" value="Espaço com Churrasqueira"> Espaço c/ Churrasqueira</label>
+      <label class="check-option"><input type="checkbox" name="equip" value="Churrasqueira Privativa"> Churrasqueira Privativa</label>
+      <label class="check-option"><input type="checkbox" name="equip" value="Gerador"> Gerador</label>
+      <label class="check-option"><input type="checkbox" name="equip" value="Lavabo"> Lavabo</label>
+      <label class="check-option"><input type="checkbox" name="equip" value="Rede Interna de Gás"> Rede Interna de Gás</label>
+      <label class="check-option"><input type="checkbox" name="equip" value="Mini-Quadra Esportiva"> Mini-Quadra Esportiva</label>
+      <label class="check-option"><input type="checkbox" name="equip" value="Piscina"> Piscina</label>
+      <label class="check-option"><input type="checkbox" name="equip" value="Piscina Privativa"> Piscina Privativa</label>
+      <label class="check-option"><input type="checkbox" name="equip" value="Playground"> Playground</label>
+      <label class="check-option"><input type="checkbox" name="equip" value="Poço Artesiano"> Poço Artesiano</label>
+      <label class="check-option"><input type="checkbox" name="equip" value="Portaria/Guarita"> Portaria/Guarita</label>
+      <label class="check-option"><input type="checkbox" name="equip" value="Salão de Festas"> Salão de Festas</label>
+      <label class="check-option"><input type="checkbox" name="equip" value="Outras Salas de Lazer"> Outras Salas de Lazer</label>
+      <label class="check-option"><input type="checkbox" name="equip" value="Sauna/Ofurô/Hidromassagem"> Sauna/Ofurô/Hidromassagem</label>
+      <label class="check-option"><input type="checkbox" name="equip" value="Sauna Privativa"> Sauna Privativa</label>
+      <label class="check-option"><input type="checkbox" name="equip" value="Quadra de Tênis"> Quadra de Tênis</label>
+      <label class="check-option"><input type="checkbox" name="equip" value="Quadra Poliesportiva"> Quadra Poliesportiva</label>
+      <label class="check-option"><input type="checkbox" name="equip" value="Central Aquecimento de Água"> Central Aquecimento</label>
+      <label class="check-option"><input type="checkbox" name="equip" value="Pilotis"> Pilotis</label>
+      <label class="check-option"><input type="checkbox" name="equip" value="Outros, Vide Inform. Compl."> Outros</label>
+      <label class="check-option"><input type="checkbox" name="equip" value="Não Possui Equipamentos"> Não Possui Equipamentos</label>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-outline" onclick="goTab(1)">← Voltar</button>
+    <button class="btn btn-primary" onclick="goTab(3)">Próximo: Checklist →</button>
+  </div>
+</div>
+
+<!-- ④  CHECKLIST -->
+<div class="panel" id="panel3">
+  <h2 class="section-title">Checklist de Vistoria</h2>
+  <p class="section-sub">Avalie cada item por cômodo — OK · Regular · Ruim</p>
+  <div class="progress-wrap"><div class="progress-bar" id="cl_bar" style="width:0%"></div></div>
+  <p style="font-family:'DM Mono',monospace;font-size:0.73rem;color:var(--muted);margin-bottom:18px;" id="cl_txt">0 de 0 itens avaliados</p>
+  <div id="cl_cont"></div>
+  <div class="btn-row">
+    <button class="btn btn-outline" onclick="goTab(2)">← Voltar</button>
+    <button class="btn btn-primary" onclick="goTab(4)">Próximo: Fotos →</button>
+  </div>
+</div>
+
+<!-- ⑤  FOTOS -->
+<div class="panel" id="panel4">
+  <h2 class="section-title">Registro Fotográfico</h2>
+  <p class="section-sub">Fotos com geolocalização automática por cômodo</p>
+  <div class="card">
+    <div class="card-title">Adicionar Fotos</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
+      <!-- CÂMERA DIRETA -->
+      <div class="foto-zone" style="padding:18px;">
+        <input type="file" accept="image/*" capture="environment" onchange="handleFotos(this)">
+        <div style="font-size:2rem;margin-bottom:6px;">📷</div>
+        <div style="font-size:0.82rem;color:var(--muted);font-weight:700;">Tirar Foto</div>
+        <div style="font-size:0.72rem;color:var(--muted);margin-top:2px;">Abre a câmera traseira</div>
+      </div>
+      <!-- GALERIA -->
+      <div class="foto-zone" style="padding:18px;">
+        <input type="file" accept="image/*" multiple onchange="handleFotos(this)">
+        <div style="font-size:2rem;margin-bottom:6px;">🖼️</div>
+        <div style="font-size:0.82rem;color:var(--muted);font-weight:700;">Importar da Galeria</div>
+        <div style="font-size:0.72rem;color:var(--muted);margin-top:2px;">Selecione uma ou mais fotos</div>
+      </div>
+    </div>
+    <div class="fotos-grid" id="fotos_grid"></div>
+  </div>
+  <div class="btn-row">
+    <button class="btn btn-outline" onclick="goTab(3)">← Voltar</button>
+    <button class="btn btn-primary" onclick="goTab(5)">Próximo: Laudo →</button>
+  </div>
+</div>
+
+<!-- ⑥  LAUDO -->
+<div class="panel" id="panel5">
+  <h2 class="section-title">Laudo Técnico</h2>
+  <p class="section-sub">Análise, patologias, metodologia e valor</p>
+  <div class="card">
+    <div class="card-title">Descrição do Imóvel</div>
+    <div class="form-group" style="margin-bottom:14px;"><label>Descrição Geral</label><textarea id="laudo_desc" rows="4" placeholder="Localização, características gerais, entorno..."></textarea></div>
+    <div class="form-group"><label>Servidões / Restrições</label><textarea id="laudo_rest" rows="3" placeholder="Restrições, servidões, zoneamento..."></textarea></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Análise Técnica</div>
+    <div class="form-group" style="margin-bottom:14px;"><label>Patologias Identificadas</label><textarea id="laudo_pat" rows="4" placeholder="Fissuras, infiltrações, recalques, umidade..."></textarea></div>
+    <div class="form-group" style="margin-bottom:14px;"><label>Intervenções Necessárias</label><textarea id="laudo_int" rows="3" placeholder="Reparos e intervenções recomendadas..."></textarea></div>
+    <div class="form-group"><label>Método de Avaliação (NBR 14.653)</label>
+      <select id="laudo_met"><option value="">Selecione...</option><option>Comparativo Direto de Dados de Mercado</option><option>Evolutivo</option><option>Renda</option><option>Involutivo</option><option>Custo de Reprodução</option></select>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Conclusão e Valor</div>
+    <div class="form-grid" style="margin-bottom:14px;">
+      <div class="form-group"><label>Valor Unitário (R$/m²)</label><input type="text" id="val_unit" placeholder="R$ 0,00"></div>
+      <div class="form-group"><label>Valor Total do Imóvel</label><input type="text" id="val_tot" placeholder="R$ 0,00"></div>
+    </div>
+    <div class="form-group"><label>Conclusão do Laudo</label><textarea id="laudo_conc" rows="5" placeholder="Conclusão final..."></textarea></div>
+  </div>
+  <div class="btn-row">
+    <button class="btn btn-outline" onclick="goTab(4)">← Voltar</button>
+    <button class="btn btn-primary" onclick="goTab(6)">Gerar Relatório →</button>
+  </div>
+</div>
+
+<!-- ⑦  RELATÓRIO -->
+<div class="panel" id="panel6">
+  <h2 class="section-title">Relatório Final</h2>
+  <p class="section-sub">Prévia completa — imprima ou salve como PDF</p>
+  <div class="resumo-grid" id="resumo_cards"></div>
+  <div class="btn-row" style="margin-bottom:18px;">
+    <button class="btn btn-primary" onclick="window.print()">🖨️ Imprimir / Salvar PDF</button>
+    <button class="btn btn-secondary" onclick="exportJSON()">💾 Salvar Dados (.json)</button>
+    <button class="btn btn-outline" onclick="goTab(5)">← Voltar</button>
+  </div>
+  <div class="relatorio-preview" id="rel_preview"></div>
+</div>
+
+</main>
+<div id="toast"></div>
+
+<script>
+// ── LISTAS ──
+const REV = ['Selecione...','Sem Revestimento','Cimentado','Pintura/Textura','Grafiato','Cerâmica de Baixa Qualidade','Ardósia ou Compatível','COBOGO','Vulcanizado ou Formicado','Granitina ou Compatível','Concreto Aparente','Cerâmica de Boa Qualidade','Porcelanato','Madeira ou Emadeirado','Granito ou Compatível','Mármore ou Compatível','Alumínio Composto','Pele de Vidro','Pastilha','Outros, Vide Inform. Complem.'];
+
+function initSelects() {
+  ['fach_princ','fach_dem','am_piso','am_parede','as_piso','as_parede'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = REV.map(r=>`<option>${r}</option>`).join('');
+  });
+}
+
+// ── COMODOS ──
+const COMODOS = [
+  {nome:'🏛️ Fachada', itens:['Pintura externa','Revestimento/Reboco','Esquadrias externas','Portão de acesso','Calçada/Passeio','Jardim/Vegetação','Rufos e Calhas','Drenagem externa']},
+  {nome:'🛋️ Sala', itens:['Piso','Paredes','Teto/Forro','Pintura','Janelas','Portas','Tomadas/Interruptores','Iluminação','Ventilação']},
+  {nome:'🛏️ Quartos', itens:['Piso','Paredes','Teto/Forro','Pintura','Janelas','Portas','Armários Embutidos','Tomadas/Interruptores']},
+  {nome:'🚿 Banheiros', itens:['Piso','Paredes/Azulejos','Teto','Louças sanitárias','Metais (torneiras/ducha)','Ralo/Grelha','Ventilação','Aquecedor']},
+  {nome:'🍳 Cozinha', itens:['Piso','Paredes/Azulejos','Teto','Bancada/Pia','Torneira','Instalação de gás','Ventilação','Armários']},
+  {nome:'🧺 Área de Serviço', itens:['Piso','Paredes','Teto','Tanque','Torneira','Ralo','Instalação elétrica','Ventilação']},
+  {nome:'🚗 Garagem', itens:['Piso','Paredes','Teto/Cobertura','Portão','Iluminação','Ventilação','Drenagem']},
+  {nome:'🌿 Área Externa / Quintal', itens:['Piso/Calçamento','Muro/Cerca','Portão','Drenagem','Vegetação/Jardim','Iluminação externa','Cisterna/Caixa d\'água']},
+  {nome:'🏠 Telhado', itens:['Estrutura do telhado','Telhas (estado)','Calhas e rufos','Impermeabilização','Pontos de infiltração','Cumeeira','Acesso']},
+  {nome:'⚡ Instalações Gerais', itens:['Quadro elétrico','Fiação aparente','Caixa d\'água','Fossa/Esgoto','Medidores (água/luz)','SPDA (para-raios)','Interfone/Portaria']},
+];
+
+let CL = {};
+COMODOS.forEach(c => { CL[c.nome]={}; c.itens.forEach(i=>{ CL[c.nome][i]={s:null,o:''}; }); });
+
+function renderChecklist() {
+  const cont = document.getElementById('cl_cont');
+  cont.innerHTML = '';
+  COMODOS.forEach(c => {
+    const av = c.itens.filter(i=>CL[c.nome][i].s).length;
+    const div = document.createElement('div');
+    div.className = 'comodo-block';
+    const nm = c.nome.replace(/'/g,"\\'");
+    div.innerHTML = `
+      <div class="comodo-header" onclick="toggleComodo(this)">
+        <span class="comodo-name">${c.nome}</span>
+        <span class="comodo-count">${av}/${c.itens.length}</span>
+        <span class="comodo-chevron">▾</span>
+      </div>
+      <div class="comodo-body">
+        ${c.itens.map(item => {
+          const st = CL[c.nome][item];
+          const key = `${c.nome}||${item}`;
+          const esc = key.replace(/'/g,"\\'");
+          return `<div class="cl-item">
+            <div class="cl-item-top">
+              <span class="cl-item-name">${item}</span>
+              <div class="cl-radios">
+                <label class="cl-radio ok"><input type="radio" name="cl_${CSS.escape(key)}" value="ok" ${st.s==='ok'?'checked':''} onchange="setCL('${esc}','ok',this)"> ✅ OK</label>
+                <label class="cl-radio reg"><input type="radio" name="cl_${CSS.escape(key)}" value="reg" ${st.s==='reg'?'checked':''} onchange="setCL('${esc}','reg',this)"> ⚠️ Regular</label>
+                <label class="cl-radio ruim"><input type="radio" name="cl_${CSS.escape(key)}" value="ruim" ${st.s==='ruim'?'checked':''} onchange="setCL('${esc}','ruim',this)"> ❌ Ruim</label>
+              </div>
+            </div>
+            <input class="cl-obs" type="text" placeholder="Observação técnica..." value="${st.o}" oninput="setCLObs('${esc}',this.value)">
+          </div>`;
+        }).join('')}
+      </div>`;
+    cont.appendChild(div);
+  });
+  updateCLProgress();
+}
+
+function setCL(key, s, el) {
+  const [c,i] = key.split('||');
+  CL[c][i].s = s;
+  updateCLProgress();
+  updateComodoCount(c);
+}
+function setCLObs(key, v) { const [c,i]=key.split('||'); CL[c][i].o=v; }
+function toggleComodo(h) {
+  const b = h.nextElementSibling;
+  const closing = !b.classList.contains('collapsed');
+  b.classList.toggle('collapsed', closing);
+  h.querySelector('.comodo-chevron').textContent = closing ? '▸' : '▾';
+}
+function updateComodoCount(cNome) {
+  const c = COMODOS.find(x=>x.nome===cNome);
+  if (!c) return;
+  const av = c.itens.filter(i=>CL[cNome][i].s).length;
+  document.querySelectorAll('.comodo-header').forEach(h => {
+    if (h.querySelector('.comodo-name').textContent === cNome)
+      h.querySelector('.comodo-count').textContent = `${av}/${c.itens.length}`;
+  });
+}
+function updateCLProgress() {
+  let tot=0, done=0;
+  COMODOS.forEach(c=>c.itens.forEach(i=>{tot++;if(CL[c.nome][i].s)done++;}));
+  const p = tot?Math.round(done/tot*100):0;
+  document.getElementById('cl_bar').style.width = p+'%';
+  document.getElementById('cl_txt').textContent = `${done} de ${tot} itens avaliados (${p}%)`;
+}
+
+// ── GPS ──
+let GPS = null;
+function captureLocation() {
+  const btn = document.getElementById('btn_gps');
+  const errEl = document.getElementById('gps_error');
+  const dispEl = document.getElementById('gps_display');
+  errEl.style.display = 'none';
+
+  if (!navigator.geolocation) {
+    errEl.textContent = '⚠️ Seu navegador não suporta GPS. Use "Digitar manualmente".';
+    errEl.style.display = 'block';
+    return;
+  }
+
+  btn.textContent = '⏳ Aguardando GPS...';
+  btn.disabled = true;
+  showToast('Aguardando permissão de localização...');
+
+  navigator.geolocation.getCurrentPosition(
+    p => {
+      GPS = { lat: p.coords.latitude.toFixed(6), lng: p.coords.longitude.toFixed(6) };
+      dispEl.textContent = `📍 ${GPS.lat}, ${GPS.lng}`;
+      btn.textContent = '📍 Capturar GPS';
+      btn.disabled = false;
+      errEl.style.display = 'none';
+      showToast('✅ GPS capturado!');
+    },
+    err => {
+      btn.textContent = '📍 Capturar GPS';
+      btn.disabled = false;
+      let msg = '';
+      if (err.code === 1) msg = '⚠️ Permissão negada. Vá em Configurações do celular → Navegador → Localização → Permitir. Ou use "Digitar manualmente".';
+      else if (err.code === 2) msg = '⚠️ Sinal GPS fraco. Tente em local aberto ou use "Digitar manualmente".';
+      else msg = '⚠️ Tempo esgotado. Tente novamente ou use "Digitar manualmente".';
+      errEl.textContent = msg;
+      errEl.style.display = 'block';
+    },
+    { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+  );
+}
+
+function toggleGPSManual() {
+  const m = document.getElementById('gps_manual');
+  m.style.display = m.style.display === 'none' ? 'block' : 'none';
+}
+
+function saveManualGPS() {
+  const lat = document.getElementById('gps_lat_input').value.trim();
+  const lng = document.getElementById('gps_lng_input').value.trim();
+  if (!lat || !lng) { showToast('Preencha latitude e longitude'); return; }
+  GPS = { lat, lng };
+  document.getElementById('gps_display').textContent = `📍 ${GPS.lat}, ${GPS.lng}`;
+  document.getElementById('gps_manual').style.display = 'none';
+  showToast('✅ Coordenadas salvas!');
+}
+
+// ── FOTOS ──
+let fotos=[];
+function handleFotos(input) {
+  const files=Array.from(input.files);
+  if(!files.length)return;
+  navigator.geolocation.getCurrentPosition(pos=>{
+    files.forEach(f=>addFoto(f,pos.coords.latitude.toFixed(6),pos.coords.longitude.toFixed(6)));
+  },()=>files.forEach(f=>addFoto(f,null,null)));
+  input.value='';
+}
+function addFoto(file,lat,lng){
+  const r=new FileReader();
+  r.onload=e=>{fotos.push({d:e.target.result,lat,lng,c:'',name:file.name});renderFotos();};
+  r.readAsDataURL(file);
+}
+function renderFotos(){
+  const g=document.getElementById('fotos_grid');
+  g.innerHTML=fotos.map((f,i)=>`
+    <div class="foto-card">
+      <img src="${f.d}" alt="">
+      <button class="foto-remove" onclick="fotos.splice(${i},1);renderFotos()">✕</button>
+      <div class="foto-info">
+        <div class="foto-geo">${f.lat?`📍 ${f.lat}, ${f.lng}`:'📍 Sem GPS'}</div>
+        <div class="foto-desc">${f.name}</div>
+        <select class="foto-sel" onchange="fotos[${i}].c=this.value">
+          <option value="">— Cômodo —</option>
+          ${COMODOS.map(c=>`<option value="${c.nome}" ${f.c===c.nome?'selected':''}>${c.nome}</option>`).join('')}
+        </select>
+      </div>
+    </div>`).join('');
+  showToast(`${fotos.length} foto(s)`);
+}
+
+// ── EQUIPAMENTOS ──
+function toggleAllEquip(cb){
+  document.querySelectorAll('input[name="equip"]').forEach(c=>c.checked=cb.checked);
+}
+
+// ── VAGAS AUTO TOTAL ──
+['vagas_cob','vagas_desc'].forEach(id=>{
+  document.getElementById(id)?.addEventListener('input',()=>{
+    const a=parseInt(document.getElementById('vagas_cob').value)||0;
+    const b=parseInt(document.getElementById('vagas_desc').value)||0;
+    document.getElementById('vagas_tot').value=a+b;
+  });
+});
+
+// ── ÁREAS AUTO TOTAL ──
+['av_priv','av_desc','av_com','na_priv','na_desc','na_com'].forEach(id=>{
+  document.getElementById(id)?.addEventListener('input',calcAreas);
+});
+function calcAreas(){
+  const n=id=>parseFloat(document.getElementById(id)?.value)||0;
+  const avT=n('av_priv')+n('av_desc')+n('av_com');
+  const naT=n('na_priv')+n('na_desc')+n('na_com');
+  document.getElementById('av_tot').value=avT.toFixed(2);
+  document.getElementById('na_tot').value=naT.toFixed(2);
+  document.getElementById('tot_priv').value=(n('av_priv')+n('na_priv')).toFixed(2);
+  document.getElementById('tot_desc').value=(n('av_desc')+n('na_desc')).toFixed(2);
+  document.getElementById('tot_com').value=(n('av_com')+n('na_com')).toFixed(2);
+  document.getElementById('tot_tot').value=(avT+naT).toFixed(2);
+}
+
+// ── TABS ──
+function goTab(idx){
+  document.querySelectorAll('.panel').forEach((p,i)=>p.classList.toggle('active',i===idx));
+  document.querySelectorAll('.nav-tab').forEach((t,i)=>t.classList.toggle('active',i===idx));
+  if(idx===3)renderChecklist();
+  if(idx===6)renderRelatorio();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ── HELPERS ──
+function radio(name){return document.querySelector(`input[name="${name}"]:checked`)?.value||'—';}
+function val(id){return(document.getElementById(id)||{}).value||'—';}
+
+// ── RELATÓRIO ──
+function renderRelatorio(){
+  let tot=0,ok=0,reg=0,ruim=0;
+  COMODOS.forEach(c=>c.itens.forEach(i=>{const s=CL[c.nome][i].s;if(s){tot++;if(s==='ok')ok++;else if(s==='reg')reg++;else ruim++;}}));
+  const equip=[...document.querySelectorAll('input[name="equip"]:checked')].map(e=>e.value).join(', ')||'—';
+  const dataFmt=val('data_vistoria')!=='—'?new Date(val('data_vistoria')+'T12:00').toLocaleDateString('pt-BR'):'—';
+
+  document.getElementById('resumo_cards').innerHTML=`
+    <div class="resumo-card"><div class="resumo-num">${tot}</div><div class="resumo-desc">Itens Avaliados</div></div>
+    <div class="resumo-card"><div class="resumo-num" style="color:var(--success)">${ok}</div><div class="resumo-desc">OK / Bom</div></div>
+    <div class="resumo-card"><div class="resumo-num" style="color:var(--gold)">${reg}</div><div class="resumo-desc">Regular</div></div>
+    <div class="resumo-card"><div class="resumo-num" style="color:var(--accent)">${ruim}</div><div class="resumo-desc">Ruim / Atenção</div></div>
+    <div class="resumo-card"><div class="resumo-num">${fotos.length}</div><div class="resumo-desc">Fotos</div></div>`;
+
+  let clHTML='';
+  COMODOS.forEach(c=>{
+    const av=c.itens.filter(i=>CL[c.nome][i].s);
+    if(!av.length)return;
+    clHTML+=`<div style="margin-bottom:12px;"><div style="font-weight:800;font-size:0.8rem;margin-bottom:5px;">${c.nome}</div>`;
+    c.itens.forEach(i=>{
+      const s=CL[c.nome][i];if(!s.s)return;
+      const lbl=s.s==='ok'?'OK':s.s==='reg'?'REG':'RUIM';
+      clHTML+=`<div class="rel-item"><span>${i}${s.o?` <span style="color:var(--muted);font-size:0.74rem;">— ${s.o}</span>`:''}</span><span class="rel-status ${s.s}">${lbl}</span></div>`;
+    });
+    clHTML+='</div>';
+  });
+
+  const fotosHTML=fotos.length?'<div class="rel-fotos-grid">'+fotos.map(f=>`
+    <div><img src="${f.d}" class="rel-foto"><div style="font-size:0.58rem;font-family:'DM Mono',monospace;color:var(--muted);margin-top:2px;">${f.c||''} ${f.lat?`📍${f.lat},${f.lng}`:''}</div></div>`).join('')+'</div>':'';
+
+  const diRow=(l,id)=>`<div class="rel-row"><span class="rel-key">${l}:</span><span>${val(id)}</span></div>`;
+
+  document.getElementById('rel_preview').innerHTML=`
+    <div class="rel-header">
+      <div class="rel-title">Laudo de Vistoria</div>
+      <div class="rel-sub">VistoriaPRO · Laudo Nº ${val('num_laudo')} · ${dataFmt}</div>
+    </div>
+    <div class="rel-section">
+      <div class="rel-section-title">1. Identificação do Imóvel</div>
+      ${diRow('Tipo',val('tipo_imovel')!=='—'?'tipo_imovel':'')}
+      <div class="rel-row"><span class="rel-key">Tipo:</span><span>${val('tipo_imovel')}</span></div>
+      <div class="rel-row"><span class="rel-key">Endereço:</span><span>${val('endereco')}, ${val('bairro')} — ${val('cidade')} · CEP ${val('cep')}</span></div>
+      <div class="rel-row"><span class="rel-key">Matrícula:</span><span>${val('matricula')}</span></div>
+      ${GPS?`<div class="rel-row"><span class="rel-key">Coordenadas GPS:</span><span style="font-family:'DM Mono',monospace;font-size:0.78rem;">📍 ${GPS.lat}, ${GPS.lng}</span></div>`:''}
+      <div class="rel-row"><span class="rel-key">Solicitante:</span><span>${val('solicitante')}</span></div>
+      <div class="rel-row"><span class="rel-key">Finalidade:</span><span>${val('finalidade')}</span></div>
+      <div class="rel-row"><span class="rel-key">Responsável Técnico:</span><span>${val('responsavel')} · ${val('crea')}</span></div>
+    </div>
+    <div class="rel-section">
+      <div class="rel-section-title">2. Dados da Vistoria</div>
+      <div class="rel-row"><span class="rel-key">Tipo de Vistoria:</span><span>${radio('tipo_vistoria')}</span></div>
+      <div class="rel-row"><span class="rel-key">Estado de Conservação:</span><span>${radio('conservacao')}</span></div>
+      <div class="rel-row"><span class="rel-key">Padrão de Acabamento:</span><span>${radio('padrao')}</span></div>
+      <div class="rel-row"><span class="rel-key">Paredes Externas:</span><span>${radio('paredes_ext')}</span></div>
+      <div class="rel-row"><span class="rel-key">Destinação:</span><span>${radio('destinacao')}</span></div>
+      <div class="rel-row"><span class="rel-key">Ocupação:</span><span>${radio('ocupacao')}</span></div>
+      <div class="rel-row"><span class="rel-key">Idade Estimada:</span><span>${radio('idade')}</span></div>
+      <div class="rel-row"><span class="rel-key">Orientação Solar:</span><span>${radio('solar')}</span></div>
+      <div class="rel-row"><span class="rel-key">Vista:</span><span>${radio('vista')}</span></div>
+      <div class="rel-row"><span class="rel-key">Implantação:</span><span>${radio('implantacao')}</span></div>
+      <div class="rel-row"><span class="rel-key">Locação no Terreno:</span><span>${radio('loc_terreno')}</span></div>
+      <div class="rel-row"><span class="rel-key">Vagas (cob/desc/total):</span><span>${val('vagas_cob')} / ${val('vagas_desc')} / ${val('vagas_tot')}</span></div>
+    </div>
+    <div class="rel-section">
+      <div class="rel-section-title">3. Acabamentos</div>
+      <div class="rel-row"><span class="rel-key">Esquadria Principal:</span><span>${val('esq_princ')}</span></div>
+      <div class="rel-row"><span class="rel-key">Esquadria Demais Fach.:</span><span>${val('esq_dem')}</span></div>
+      <div class="rel-row"><span class="rel-key">Fachada Principal:</span><span>${val('fach_princ')}</span></div>
+      <div class="rel-row"><span class="rel-key">Demais Fachadas:</span><span>${val('fach_dem')}</span></div>
+      <div class="rel-row"><span class="rel-key">Cobertura:</span><span>${val('cobertura')}</span></div>
+      <div class="rel-row"><span class="rel-key">Piso Áreas Molhadas:</span><span>${val('am_piso')}</span></div>
+      <div class="rel-row"><span class="rel-key">Paredes Áreas Molhadas:</span><span>${val('am_parede')}</span></div>
+      <div class="rel-row"><span class="rel-key">Piso Áreas Secas:</span><span>${val('as_piso')}</span></div>
+      <div class="rel-row"><span class="rel-key">Paredes Áreas Secas:</span><span>${val('as_parede')}</span></div>
+      <div class="rel-row"><span class="rel-key">Área Total Construída:</span><span><strong>${val('tot_tot')} m²</strong> (Averbada: ${val('av_tot')} m² | Não Averbada: ${val('na_tot')} m²)</span></div>
+    </div>
+    <div class="rel-section">
+      <div class="rel-section-title">4. Divisão Interna</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px 10px;">
+        ${[['Quartos','di_q'],['Suítes','di_s'],['Banheiros Priv.','di_bp'],['Banheiro Serviço','di_bs'],['Banheiro Social','di_bsoc'],['Closets','di_cl'],['Copas','di_cp'],['Cozinhas','di_cz'],['Copa/Coz.Conjugada','di_cpc'],['Salas','di_sl'],['Lavabos','di_lv'],['Áreas de Serviço','di_as'],['Terraços','di_tr'],['Sacadas','di_sv'],['Q. Empregado','di_qe']].map(([l,i])=>`<div class="rel-row"><span class="rel-key" style="min-width:130px;">${l}:</span><span>${val(i)}</span></div>`).join('')}
+      </div>
+    </div>
+    <div class="rel-section">
+      <div class="rel-section-title">5. Equipamentos do Empreendimento</div>
+      <p style="font-size:0.83rem;">${equip}</p>
+    </div>
+    ${clHTML?`<div class="rel-section"><div class="rel-section-title">6. Checklist de Vistoria</div>${clHTML}</div>`:''}
+    <div class="rel-section">
+      <div class="rel-section-title">7. Laudo Técnico</div>
+      ${val('laudo_desc')!=='—'?`<p style="font-size:0.83rem;margin-bottom:7px;"><strong>Descrição:</strong> ${val('laudo_desc')}</p>`:''}
+      ${val('laudo_pat')!=='—'?`<p style="font-size:0.83rem;margin-bottom:7px;"><strong>Patologias:</strong> ${val('laudo_pat')}</p>`:''}
+      ${val('laudo_int')!=='—'?`<p style="font-size:0.83rem;margin-bottom:7px;"><strong>Intervenções:</strong> ${val('laudo_int')}</p>`:''}
+      ${val('laudo_rest')!=='—'?`<p style="font-size:0.83rem;margin-bottom:7px;"><strong>Restrições:</strong> ${val('laudo_rest')}</p>`:''}
+      ${val('laudo_met')!=='—'?`<p style="font-size:0.83rem;margin-bottom:7px;"><strong>Método NBR 14.653:</strong> ${val('laudo_met')}</p>`:''}
+    </div>
+    <div class="rel-section">
+      <div class="rel-section-title">8. Valor de Avaliação</div>
+      <div class="rel-row"><span class="rel-key">Valor Unitário:</span><span>${val('val_unit')}/m²</span></div>
+      <div class="rel-row"><span class="rel-key">Valor Total:</span><span style="font-weight:800;font-size:1.1em;">${val('val_tot')}</span></div>
+      ${val('laudo_conc')!=='—'?`<p style="font-size:0.83rem;margin-top:9px;padding:11px;background:var(--paper);border-left:4px solid var(--accent);border-radius:2px;">${val('laudo_conc')}</p>`:''}
+    </div>
+    ${fotosHTML?`<div class="rel-section"><div class="rel-section-title">9. Registro Fotográfico</div>${fotosHTML}</div>`:''}
+    <div class="rel-sign">
+      <div class="sign-line">Data e Local</div>
+      <div class="sign-line">${val('responsavel')} · ${val('crea')}<br>Responsável Técnico</div>
+    </div>`;
+}
+
+// ── EXPORT JSON ──
+function exportJSON(){
+  const data={imovel:{num_laudo:val('num_laudo'),data:val('data_vistoria'),tipo:val('tipo_imovel'),endereco:val('endereco'),bairro:val('bairro'),cidade:val('cidade'),cep:val('cep'),matricula:val('matricula'),solicitante:val('solicitante'),finalidade:val('finalidade'),responsavel:val('responsavel'),crea:val('crea'),gps:GPS},vistoria:{tipo:radio('tipo_vistoria'),conservacao:radio('conservacao'),padrao:radio('padrao'),paredes:radio('paredes_ext'),destinacao:radio('destinacao'),ocupacao:radio('ocupacao'),idade:radio('idade')},acabamentos:{esq_princ:val('esq_princ'),fach_princ:val('fach_princ'),cobertura:val('cobertura'),am_piso:val('am_piso'),as_piso:val('as_piso'),area_total:val('tot_tot')},checklist:CL,fotos:fotos.map(f=>({name:f.name,lat:f.lat,lng:f.lng,comodo:f.c}))};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download=`vistoria_${val('num_laudo')}_${new Date().toISOString().slice(0,10)}.json`;a.click();
+  showToast('Dados exportados!');
+}
+
+// ── TOAST ──
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+// ── INIT ──
+document.getElementById('data_vistoria').value=new Date().toISOString().slice(0,10);
+initSelects();
+renderChecklist();
+
+// ── SERVICE WORKER ──
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js')
+    .then(() => console.log('VistoriaPRO: Service Worker registrado ✅'))
+    .catch(e => console.log('SW erro:', e));
+}
+</script>
+</body>
+</html>
